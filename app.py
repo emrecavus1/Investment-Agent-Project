@@ -1,6 +1,6 @@
 from fetch_data.fetch_data import DataFetcher
 from layout import get_analysis_type, title
-from utils import get_all_crypto_ids, get_all_fiat_codes
+from utils import get_all_crypto_ids, get_all_fiat_codes, preprocess_data
 import streamlit as st
 
 title()
@@ -25,6 +25,8 @@ else:
             df = client.fetch(symbol=symbol, vs_currency=vs_currency)
             if df is None or df.empty:
                 st.warning("No results found, try different combinations")
+            else:
+                df = preprocess_data(df, choice)
     else:
         col1, col2 = st.columns(2)
         with col1:
@@ -37,3 +39,5 @@ else:
             df = client.fetch(symbol=symbol, vs_currency=vs_currency)
             if df is None or df.empty:
                 st.warning("No results found, try different combinations")
+            else: 
+                df = preprocess_data(df, choice)
