@@ -24,7 +24,7 @@ def get_all_fiat_codes():
 
 
 
-def preprocess_data(df: pd.DataFrame, choice: str):
+def preprocess_data(df: pd.DataFrame, choice: str, threshold: float = 0.001):
 
     # This function handles the feature engineering before going on with the regression models
     
@@ -59,6 +59,13 @@ def preprocess_data(df: pd.DataFrame, choice: str):
         df["rsi"] = 100 - (100 / (1 + rs))
         # if rsi > 70 -> Overbought (possible reversal down)
         # if rsi < 30 -> Oversold (possible reversal up)
+
+
+        #To detect the trends
+        future = df["price"].shift(-1)
+        delta = (future - df["price"]) / df["price"]
+        df["trend_label"] = np.where(delta > threshold, 1,
+                     np.where(delta >= 0, 0, -1))
         
     else:  
         required_cols = {"Open", "High", "Low", "Close"}
@@ -95,8 +102,15 @@ def preprocess_data(df: pd.DataFrame, choice: str):
         # if rsi > 70 -> Overbought (possible reversal down)
         # if rsi < 30 -> Oversold (possible reversal up)
         
-    
+        #To detect the trends
+        future = df["Close"].shift(-1)
+        delta = (future - df["Close"]) / df["Close"]
+        df["trend_label"] = np.where(delta > threshold, 1,
+                     np.where(delta >= 0, 0, -1))
     df.dropna(how="all", inplace=True)
 
     
     return df
+
+
+

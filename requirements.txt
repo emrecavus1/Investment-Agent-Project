@@ -1,3 +1,7 @@
+langchain
+langchain-openai
+matplotlib
+openai
 pandas
 pycoingecko
 streamlit
